@@ -192,8 +192,8 @@ enzymes = [
   {
     name: "Cas9",
     rseq: "NGG", // recognition sequence
-    fcut: 0, // cut index on FWD strand, relative to start of rseq
-    rcut: 1, // cut index on REV strand, relative to start of rseq
+    fcut: 0, // (optional) cut index on FWD strand, relative to start of rseq. Omit if the FWD strand isn't cut
+    rcut: 1, // (optional) cut index on REV strand, relative to start of rseq. Omit if the REV strand isn't cut
     color: "#D7E5F0", // color to highlight recognition site with
     // (optional) only show recognition sites between 100th and 250th index [100, 250)
     range: {

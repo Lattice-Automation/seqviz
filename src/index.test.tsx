@@ -49,6 +49,40 @@ describe("SeqViz rendering (React)", () => {
     expect(getAllByTestId("la-vz-viewer-circular")).toHaveLength(1);
   });
 
+  describe.each([
+    ["cuts both strands", { fcut: 1, rcut: 5 }, { bottom: 1, connector: 1, top: 1 }],
+    ["nicks the top strand", { fcut: 1 }, { bottom: 0, connector: 0, top: 1 }],
+    ["nicks the bottom strand", { rcut: 5 }, { bottom: 1, connector: 0, top: 0 }],
+    ["does not cut", {}, { bottom: 0, connector: 0, top: 0 }],
+  ])("enzyme that %s", (_, cuts, expectedLines) => {
+    const enzymeProps = () => ({
+      ...props,
+      enzymes: [{ name: "enz", rseq: "CGCATC", ...cuts }],
+      testSize: { height: 900, width: 800 },
+    });
+    const expectedLineCount = expectedLines.top + expectedLines.connector + expectedLines.bottom;
+
+    it("renders its cut lines and label in the linear viewer", () => {
+      const { container } = render(<SeqViz {...enzymeProps()} viewer="linear" />);
+      expect(container.querySelectorAll(".la-vz-cut-site-highlight")).toHaveLength(1);
+      expect(container.querySelectorAll("path.la-vz-cut-site")).toHaveLength(expectedLineCount);
+      expect(container.querySelectorAll(".la-vz-cut-site-text")).toHaveLength(1);
+      container.querySelectorAll("path.la-vz-cut-site").forEach(line => {
+        expect(line.getAttribute("d")).not.toContain("NaN");
+      });
+    });
+
+    it("renders its cut lines in the circular viewer", () => {
+      const { container } = render(<SeqViz {...enzymeProps()} viewer="circular" />);
+      const cutSiteRecognitionArc = 1;
+      const paths = container.querySelectorAll(".la-vz-circular-cutsites path");
+      expect(paths).toHaveLength(cutSiteRecognitionArc + expectedLineCount);
+      paths.forEach(path => {
+        expect(path.getAttribute("d")).not.toContain("NaN");
+      });
+    });
+  });
+
   it("renders with Genbank file string input", async () => {
     const { getAllByTestId } = render(<SeqViz {...props} file={demoPart} />);
     expect(getAllByTestId("la-vz-seqviz")).toBeTruthy();

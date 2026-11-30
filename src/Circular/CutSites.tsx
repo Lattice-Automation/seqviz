@@ -53,18 +53,16 @@ const SingleCutSite = (props: {
   const { id, start } = cutSite;
   let { end, fcut, rcut } = cutSite;
 
-  // If any of the end or cut values are greater than the start, it's corssing the zero index
-  if (start > end || start > fcut || start > rcut) {
-    // So add the length of the sequence to all values that are crossing the zero index
-    if (start > end) {
-      end += seqLength;
-    }
-    if (start > fcut) {
-      fcut += seqLength;
-    }
-    if (start > rcut) {
-      rcut += seqLength;
-    }
+  // If any of the end or cut values are greater than the start, it's crossing the zero index
+  // So add the length of the sequence to all values that are crossing the zero index
+  if (start > end) {
+    end += seqLength;
+  }
+  if (fcut !== undefined && start > fcut) {
+    fcut += seqLength;
+  }
+  if (rcut !== undefined && start > rcut) {
+    rcut += seqLength;
   }
 
   // length for highlighted recog area
@@ -103,24 +101,30 @@ const SingleCutSite = (props: {
       />
 
       {/* a line showing the start of the cut-site */}
-      <path className="la-vz-cut-site" d={calculateLinePath(fcut - start, topR, midR)} style={cutSiteStyle} />
+      {fcut !== undefined && (
+        <path className="la-vz-cut-site" d={calculateLinePath(fcut - start, topR, midR)} style={cutSiteStyle} />
+      )}
 
       {/* a connector line for the cut-site */}
-      <path
-        className="la-vz-cut-site"
-        d={genArc({
-          innerRadius: midR,
-          largeArc: Math.abs(fcut - rcut) > seqLength / 2,
-          length: Math.abs(fcut - rcut),
-          offset: Math.min(fcut, rcut) - start,
-          outerRadius: midR,
-          sweepFWD: true,
-        })}
-        style={cutSiteStyle}
-      />
+      {fcut !== undefined && rcut !== undefined && (
+        <path
+          className="la-vz-cut-site"
+          d={genArc({
+            innerRadius: midR,
+            largeArc: Math.abs(fcut - rcut) > seqLength / 2,
+            length: Math.abs(fcut - rcut),
+            offset: Math.min(fcut, rcut) - start,
+            outerRadius: midR,
+            sweepFWD: true,
+          })}
+          style={cutSiteStyle}
+        />
+      )}
 
       {/* a line showing the end of the cut-site */}
-      <path className="la-vz-cut-site" d={calculateLinePath(rcut - start, midR, botR)} style={cutSiteStyle} />
+      {rcut !== undefined && (
+        <path className="la-vz-cut-site" d={calculateLinePath(rcut - start, midR, botR)} style={cutSiteStyle} />
+      )}
     </g>
   );
 };

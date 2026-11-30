@@ -142,6 +142,7 @@ type CutSiteEnhanced = {
     width: number;
     x: number;
   };
+  showLabel: boolean;
   top: {
     render: boolean;
     x: number;
@@ -167,19 +168,8 @@ const enhanceCutSites = (
     // and the start of the next. Below, we only show a cut if 1. it's wholly within this SeqBlock or
     // 2. the other cut is also within this block. If both the top and bottom cuts are on the last/first bases,
     // we render the cut in the first block (ie at the very end of the first block)
-    let showTopLine = c.fcut > firstBase && c.fcut < lastBase;
-    if (c.fcut === firstBase && c.rcut > firstBase && c.rcut <= lastBase) {
-      showTopLine = true;
-    } else if (c.fcut === lastBase && c.rcut >= firstBase && c.rcut <= lastBase) {
-      showTopLine = true;
-    }
-
-    let showBottomLine = c.rcut > firstBase && c.rcut < lastBase;
-    if (c.rcut === firstBase && c.fcut > firstBase && c.fcut <= lastBase) {
-      showBottomLine = true;
-    } else if (c.rcut === lastBase && c.fcut >= firstBase && c.fcut <= lastBase) {
-      showBottomLine = true;
-    }
+    const showTopLine = isCutInSeqBlock(c.fcut, c.rcut, c.start, firstBase, lastBase);
+    const showBottomLine = isCutInSeqBlock(c.rcut, c.fcut, c.start, firstBase, lastBase);
 
     // Special case for cut sites that cross the zero index
     let enhancedCutSite = c;
@@ -189,20 +179,20 @@ const enhanceCutSites = (
         // Use the last base of the block to close the cut site
         enhancedCutSite = { ...c, end: lastBase };
         //If cuts are on the other block, use the last base as cut instead
-        if (c.fcut < c.start) {
+        if (c.fcut !== undefined && c.fcut < c.start) {
           enhancedCutSite = { ...enhancedCutSite, fcut: lastBase };
         }
-        if (c.rcut < c.start) {
+        if (c.rcut !== undefined && c.rcut < c.start) {
           enhancedCutSite = { ...enhancedCutSite, rcut: lastBase };
         }
       } else {
         // This is the part of the cut site that is on the first block, use the first base as the start of the cut site
         enhancedCutSite = { ...c, start: firstBase };
         // If cuts are on the other block, use the first base as cut instead
-        if (c.fcut > c.end) {
+        if (c.fcut !== undefined && c.fcut > c.end) {
           enhancedCutSite = { ...enhancedCutSite, fcut: firstBase };
         }
-        if (c.rcut > c.end) {
+        if (c.rcut !== undefined && c.rcut > c.end) {
           enhancedCutSite = { ...enhancedCutSite, rcut: firstBase };
         }
       }
@@ -228,12 +218,30 @@ const enhanceCutSites = (
         findXAndWidth,
       ),
       highlight: calcHighlight(enhancedCutSite, firstBase, lastBase, findXAndWidth),
+      showLabel: c.fcut === undefined ? c.start >= firstBase && c.start < lastBase : showTopLine,
       top: {
         render: showTopLine,
         x: topX,
       },
     };
   });
+
+const isCutInSeqBlock = (
+  cut: number | undefined,
+  otherCut: number | undefined,
+  recognitionStart: number,
+  firstBase: number,
+  lastBase: number,
+): boolean => {
+  if (cut === undefined) return false;
+  if (cut > firstBase && cut < lastBase) return true;
+  if (otherCut === undefined) {
+    return cut === firstBase ? recognitionStart >= firstBase : cut === lastBase && recognitionStart < lastBase;
+  }
+  if (cut === firstBase) return otherCut > firstBase && otherCut <= lastBase;
+  if (cut === lastBase) return otherCut >= firstBase && otherCut <= lastBase;
+  return false;
+};
 
 /**
  * calcHighlight returns the x and width of the enzyme recognition site's highlight block.
@@ -283,6 +291,9 @@ const calcConnector = (
   showBottomLine: boolean,
   findXAndWidth: FindXAndWidthType,
 ): { render: boolean; width: number; x: number } => {
+  if (c.fcut === undefined || c.rcut === undefined) {
+    return { render: false, width: 0, x: 0 };
+  }
   if (showTopLine && showBottomLine) {
     return {
       render: true,
@@ -353,12 +364,12 @@ type CutSiteLabelled = CutSiteEnhanced & {
  */
 const withLabels = (cutSites: CutSiteEnhanced[], size: Size): CutSiteLabelled[] => {
   const unlabelled = cutSites
-    .filter(c => !c.top.render)
+    .filter(c => !c.showLabel)
     .map(c => ({ ...c, label: { render: false, text: c.c.name, x: c.highlight.x } }));
   const labelled = cutSites
-    .filter(c => c.top.render)
-    .sort((a, b) => a.top.x - b.top.x)
-    .map(c => ({ ...c, label: { render: c.top.render, text: c.c.name, x: c.highlight.x } }));
+    .filter(c => c.showLabel)
+    .sort((a, b) => a.highlight.x - b.highlight.x)
+    .map(c => ({ ...c, label: { render: true, text: c.c.name, x: c.highlight.x } }));
 
   // shift the labels left that will overflow to the right
   const overflow = (c: CutSiteLabelled): boolean => {

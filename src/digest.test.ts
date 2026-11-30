@@ -70,6 +70,70 @@ describe("Digest", () => {
     },
     {
       args: {
+        enzymesCustom: {
+          nick: {
+            fcut: 5,
+            name: "nick",
+            rseq: "GACGTA",
+          },
+        },
+        seq: "....GACGTA....",
+      },
+      cutSites: [
+        {
+          direction: 1,
+          end: 10,
+          enzyme: {
+            fcut: 5,
+            name: "nick",
+            rseq: "GACGTA",
+          },
+          fcut: 9,
+          id: "nick-GACGTA-23-fwd",
+          name: "nick",
+          start: 4,
+        },
+      ],
+      name: "cuts with nicking enzyme",
+    },
+    {
+      args: {
+        enzymesCustom: {
+          bind: {
+            name: "bind",
+            rseq: "GACGTA",
+          },
+        },
+        seq: "....GACGTA....TACGTC..",
+      },
+      cutSites: [
+        {
+          direction: 1,
+          end: 10,
+          enzyme: {
+            name: "bind",
+            rseq: "GACGTA",
+          },
+          id: "bind-GACGTA-26-fwd",
+          name: "bind",
+          start: 4,
+        },
+        {
+          direction: -1,
+          end: 20,
+          enzyme: {
+            name: "bind",
+            rseq: "GACGTA",
+          },
+          id: "bind-GACGTA-36-rev",
+          name: "bind",
+          start: 14,
+        },
+      ],
+      name: "finds sites of non-cutting enzyme",
+    },
+    {
+      args: {
         seq: "GAGACTACGACTACAG",
       },
       cutSites: [],
@@ -289,6 +353,79 @@ describe("FindCutSites", () => {
         },
       ],
       name: "cuts with range",
+    },
+    {
+      args: {
+        enzyme: {
+          fcut: 1,
+          name: "nick",
+          rseq: "atgc",
+        },
+        seq: "....atgc....gcat....",
+      },
+      cutSites: [
+        {
+          direction: 1,
+          end: 8,
+          enzyme: {
+            fcut: 1,
+            name: "nick",
+            rseq: "atgc",
+          },
+          fcut: 5,
+          id: "nick-atgc-5-fwd",
+          name: "nick",
+          start: 4,
+        },
+        {
+          direction: -1,
+          end: 16,
+          enzyme: {
+            fcut: 1,
+            name: "nick",
+            rseq: "atgc",
+          },
+          id: "nick-atgc-12-rev",
+          name: "nick",
+          rcut: 15,
+          start: 12,
+        },
+      ],
+      name: "nicks top strand fwd and bottom strand rev",
+    },
+    {
+      args: {
+        enzyme: {
+          name: "bind",
+          rseq: "atgc",
+        },
+        seq: "....atgc....atgc",
+      },
+      cutSites: [
+        {
+          direction: 1,
+          end: 8,
+          enzyme: {
+            name: "bind",
+            rseq: "atgc",
+          },
+          id: "bind-atgc-4-fwd",
+          name: "bind",
+          start: 4,
+        },
+        {
+          direction: 1,
+          end: 0,
+          enzyme: {
+            name: "bind",
+            rseq: "atgc",
+          },
+          id: "bind-atgc-12-fwd",
+          name: "bind",
+          start: 12,
+        },
+      ],
+      name: "does not cut with non-cutting enzyme",
     },
   ];
 
