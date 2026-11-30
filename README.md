@@ -145,12 +145,12 @@ The name of the sequence/plasmid. Shown at the center of the circular viewer.
 
 #### `annotations (=[])`
 
-An array of `Annotation`s to render. Each `Annotation` requires 0-based start (inclusive) and end (exclusive) indexes. `name`s are rendered on top of the annotations. Set the annotation's direction to `1` for forward arrows and `-1` for reverse arrows.
+An array of `Annotation`s to render. Each `Annotation` requires 0-based start (inclusive) and end (exclusive) indexes. `name`s are rendered on top of the annotations. Set the annotation's direction to `1` for forward arrows and `-1` for reverse arrows. In the linear viewer, annotations are rendered below the sequence unless `placement` is set to `"above"`.
 
 ```js
 annotations = [
   { start: 0, end: 22, name: "Strong promoter", direction: 1 }, // [0, 22)
-  { start: 23, end: 273, name: "GFP" },
+  { start: 23, end: 273, name: "GFP", placement: "above" },
   { start: 300, end: 325, name: "Weak promoter", direction: -1, color: "#FAA887" },
 ];
 ```

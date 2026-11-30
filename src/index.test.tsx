@@ -112,6 +112,47 @@ describe("SeqViz rendering (React)", () => {
     expect(compSeqValue).toEqual(compSeq);
   });
 
+  describe("annotation placement", () => {
+    const renderPlacement = (placement?: "above" | "below") => {
+      const { container } = render(
+        <SeqViz
+          {...{
+            ...props,
+            annotations: [{ end: 30, name: "ann", placement, start: 10 }],
+            testSize: { height: 900, width: 800 },
+            viewer: "linear" as const,
+          }}
+        />,
+      );
+      const translateY = (selector: string) =>
+        Number(
+          /translate\(0, (-?[\d.]+)\)/.exec(container.querySelector(selector)?.getAttribute("transform") || "")?.[1],
+        );
+      const rendered = {
+        annotationY: translateY(".la-vz-linear-annotation-row"),
+        blockHeight: container.querySelector(".la-vz-seqblock")?.getAttribute("height"),
+        seqY: translateY('[data-testid="la-vz-seq"]'),
+      };
+      cleanup();
+      return rendered;
+    };
+
+    it("renders annotations below the sequence by default and with placement below", () => {
+      [undefined, "below" as const].forEach(placement => {
+        const { annotationY, seqY } = renderPlacement(placement);
+        expect(annotationY).toBeGreaterThan(seqY);
+      });
+    });
+
+    it("renders annotations above the sequence with placement above, in the same block height", () => {
+      const above = renderPlacement("above");
+      const below = renderPlacement("below");
+
+      expect(above.annotationY).toBeLessThan(above.seqY);
+      expect(above.blockHeight).toEqual(below.blockHeight);
+    });
+  });
+
   it("re-renders a named empty sequence without an update loop", () => {
     const { container, rerender } = render(<SeqViz name="draft" seq="" viewer="linear" />);
     rerender(<SeqViz name="draft" seq="" viewer="linear" />);

@@ -27,6 +27,7 @@ export type FindXAndWidthElementType = (
 ) => { overflowLeft: boolean; overflowRight: boolean; width: number; x: number };
 
 export interface SeqBlockProps {
+  annotationAboveRows: Annotation[][];
   annotationRows: Annotation[][];
   blockHeight: number;
   bpColors?: { [key: number | string]: string };
@@ -239,6 +240,7 @@ export class SeqBlock extends React.PureComponent<SeqBlockProps> {
 
   render() {
     const {
+      annotationAboveRows,
       annotationRows,
       blockHeight,
       bpsPerBlock,
@@ -280,8 +282,11 @@ export class SeqBlock extends React.PureComponent<SeqBlockProps> {
 
     const lastBase = firstBase + seq.length;
 
+    const annAboveYDiff = 0;
+    const annAboveHeight = elementHeight * annotationAboveRows.length;
+
     // height and yDiff of forward primers
-    const primerFwdYDiff = 0;
+    const primerFwdYDiff = annAboveYDiff + annAboveHeight;
     const primerFwdHeight = primerFwdRows.length ? elementHeight * primerFwdRows.length : 0;
 
     // height and yDiff of cut sites
@@ -322,6 +327,7 @@ export class SeqBlock extends React.PureComponent<SeqBlockProps> {
     // calc the height necessary for the sequence selection
     // it starts 5 above the top of the SeqBlock
     const selectHeight =
+      annAboveHeight +
       primerFwdHeight +
       cutSiteHeight +
       indexHeight +
@@ -375,6 +381,21 @@ export class SeqBlock extends React.PureComponent<SeqBlockProps> {
           selectHeight={selectHeight}
           onUnmount={onUnmount}
         />
+        {annotationAboveRows.length && (
+          <AnnotationRows
+            annotationRows={[...annotationAboveRows].reverse()}
+            bpsPerBlock={bpsPerBlock}
+            elementHeight={elementHeight}
+            findXAndWidth={this.findXAndWidthElement}
+            firstBase={firstBase}
+            fullSeq={fullSeq}
+            inputRef={inputRef}
+            lastBase={lastBase}
+            seqBlockRef={this}
+            width={size.width}
+            yDiff={annAboveYDiff}
+          />
+        )}
         {primerFwdRows.length && (
           <PrimeRows
             bpsPerBlock={bpsPerBlock}
