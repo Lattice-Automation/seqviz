@@ -437,7 +437,7 @@ export default class SeqViz extends React.Component<SeqVizProps, SeqVizState> {
       cutSites: this.state.cutSites,
       highlights: (highlights || []).concat(highlightedRegions || []).map((h, i): Highlight => ({
         ...h,
-        direction: 1,
+        direction: h.direction || 0,
         end: h.end > seq.length ? h.end % seq.length : h.end,
         id: `highlight-${i}-${h.start}-${h.end}`,
         name: "",

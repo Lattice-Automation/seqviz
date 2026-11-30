@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, fireEvent, render } from "@testing-library/react";
 
 import * as React from "react";
 
@@ -110,6 +110,44 @@ describe("SeqViz rendering (React)", () => {
 
     expect(seqValue).toEqual(seq);
     expect(compSeqValue).toEqual(compSeq);
+  });
+
+  describe("highlights", () => {
+    const highlights = [
+      { end: 10, start: 5 },
+      { direction: 1 as const, end: 20, start: 15 },
+      { direction: -1 as const, end: 30, start: 25 },
+    ];
+    const renderHighlights = (extraProps = {}) =>
+      render(
+        <SeqViz
+          {...{ ...props, highlights, testSize: { height: 900, width: 800 }, viewer: "linear" as const, ...extraProps }}
+        />,
+      );
+    const rowsOf = (container: HTMLElement, id: string) =>
+      Array.from(
+        new Set(Array.from(container.querySelectorAll(`rect[id="${id}"]`), r => Number(r.getAttribute("y")))),
+      ).sort((a, b) => a - b);
+
+    it("highlights both strands without a direction, and only the given strand with one", () => {
+      const { container } = renderHighlights();
+      const [top, bottom] = rowsOf(container, "highlight-0-5-10");
+
+      expect(top).toBeLessThan(bottom);
+      expect(rowsOf(container, "highlight-1-15-20")).toEqual([top]);
+      expect(rowsOf(container, "highlight-2-25-30")).toEqual([bottom]);
+    });
+
+    it("selects a bottom strand highlight in reverse, like other reverse strand elements", () => {
+      const onSelection = jest.fn();
+      const { container } = renderHighlights({ onSelection });
+
+      fireEvent.mouseDown(container.querySelector('rect[id="highlight-2-25-30"]') as Element);
+
+      expect(onSelection).toHaveBeenLastCalledWith(
+        expect.objectContaining({ clockwise: false, end: 25, start: 30, type: "HIGHLIGHT" }),
+      );
+    });
   });
 
   it("re-renders a named empty sequence without an update loop", () => {
