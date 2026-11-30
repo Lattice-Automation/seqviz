@@ -206,12 +206,13 @@ enzymes = [
 
 #### `highlights (=[])`
 
-Ranges of sequence to highlight. A default color from `colors` is used if none is provided.
+Ranges of sequence to highlight. A default color from `colors` is used if none is provided. In the linear viewer, both strands are highlighted unless `direction` is set to `1` (top strand) or `-1` (bottom strand).
 
 ```js
 highlights = [
   { start: 36, end: 66, color: "magenta" },
   { start: 70, end: 80 },
+  { start: 90, end: 110, direction: -1 },
 ];
 ```
 

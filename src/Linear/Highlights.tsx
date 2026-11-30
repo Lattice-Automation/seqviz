@@ -21,7 +21,6 @@ export const Highlights = (props: {
   seqBlockRef: unknown;
 }) => (
   <>
-    {/* We use two LinearFindBlocks here because we want to span both the top and bottom strand for a highlight */}
     {props.highlights.map((h, i) => (
       // TODO: what's going on here, why does this lead to duplicates
       <SingleHighlight key={`linear-highlight-${h.id}-${props.listenerOnly}`} {...props} highlight={h} index={i} />
@@ -64,28 +63,32 @@ const SingleHighlight = (props: {
 
   return (
     <>
-      <rect
-        key={`linear-highlight-${props.highlight.id}-top`}
-        ref={props.inputRef(props.highlight.id, {
-          ref: props.highlight.id,
-          ...props.highlight,
-          type: "HIGHLIGHT",
-          viewer: "LINEAR",
-        })}
-        {...rectProps}
-        y={props.indexYDiff}
-      />
-      <rect
-        key={`linear-highlight-${props.highlight.id}-bottom`}
-        ref={props.inputRef(props.highlight.id, {
-          ref: props.highlight.id,
-          ...props.highlight,
-          type: "HIGHLIGHT",
-          viewer: "LINEAR",
-        })}
-        {...rectProps}
-        y={props.compYDiff}
-      />
+      {props.highlight.direction !== -1 && (
+        <rect
+          key={`linear-highlight-${props.highlight.id}-top`}
+          ref={props.inputRef(props.highlight.id, {
+            ref: props.highlight.id,
+            ...props.highlight,
+            type: "HIGHLIGHT",
+            viewer: "LINEAR",
+          })}
+          {...rectProps}
+          y={props.indexYDiff}
+        />
+      )}
+      {props.highlight.direction !== 1 && (
+        <rect
+          key={`linear-highlight-${props.highlight.id}-bottom`}
+          ref={props.inputRef(props.highlight.id, {
+            ref: props.highlight.id,
+            ...props.highlight,
+            type: "HIGHLIGHT",
+            viewer: "LINEAR",
+          })}
+          {...rectProps}
+          y={props.compYDiff}
+        />
+      )}
     </>
   );
 };

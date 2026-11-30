@@ -60,14 +60,14 @@ export interface Primer extends NameRange {
 /** HighlightProp is a region of the plasmid and the desired highlight for that region. */
 export interface HighlightProp {
   color?: string;
+  direction?: -1 | 0 | 1;
   end: number;
   start: number;
 }
 
 /** Highlight is the processed version of HighlightProp */
 export interface Highlight extends HighlightProp {
-  /* direction is ignored for now */
-  direction: 1 | -1;
+  direction: -1 | 0 | 1;
   id: string;
   name: string;
 }
