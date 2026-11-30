@@ -126,7 +126,7 @@ export default class Circular extends React.Component<CircularProps, CircularSta
       outerLabels.push({
         ...c.enzyme,
         ...c,
-        start: c.fcut,
+        start: c.fcut ?? c.start,
         type: "enzyme",
       }),
     );

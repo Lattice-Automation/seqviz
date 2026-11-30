@@ -29,7 +29,9 @@ export default (
       // search for cut sites for this enzyme
       findCutSites(enzyme, seqToCut, seqType, seq.length)
         // deduplicate so there's only one enzyme per index
-        .forEach(c => (acc[`${c.fcut}-${c.direction}`] = c));
+        .forEach(
+          c => (acc[c.fcut === undefined ? `${c.name}-${c.start}-${c.direction}` : `${c.fcut}-${c.direction}`] = c),
+        );
       return acc;
     }, {});
 
@@ -58,10 +60,10 @@ export const findCutSites = (enzyme: Enzyme, seq: string, seqType: SeqType, seqL
       direction: 1,
       end: index + rseq.length,
       enzyme: enzyme,
-      fcut: index + fcut,
+      fcut: fcut === undefined ? undefined : index + fcut,
       id: "",
       name: enzyme.name,
-      rcut: index + rcut,
+      rcut: rcut === undefined ? undefined : index + rcut,
       start: index,
     });
     result = matcher.exec(seq);
@@ -81,10 +83,10 @@ export const findCutSites = (enzyme: Enzyme, seq: string, seqType: SeqType, seqL
       direction: -1,
       end: index + rseq.length,
       enzyme: enzyme,
-      fcut: index + rseq.length - rcut,
+      fcut: rcut === undefined ? undefined : index + rseq.length - rcut,
       id: "",
       name: enzyme.name,
-      rcut: index + rseq.length - fcut,
+      rcut: fcut === undefined ? undefined : index + rseq.length - fcut,
       start: index,
     });
     result = rcMatcher.exec(seq);
@@ -93,16 +95,16 @@ export const findCutSites = (enzyme: Enzyme, seq: string, seqType: SeqType, seqL
   // reduce so there's only one enzyme per template cut index
   return (
     cutSites
-      .sort((a, b) => a.fcut - b.fcut)
+      .sort((a, b) => (a.fcut ?? a.start) - (b.fcut ?? b.start))
       // filter out cut sites that that only start/end at 0-index. I no longer remember what this was for
       .filter(c => !(c.fcut === 0 && c.rcut === 0))
       // modulo the start/end and add an id to each cut-site
       .map(c => ({
         ...c,
         end: c.end % seqL,
-        fcut: c.fcut % seqL,
-        id: `${enzyme.name}-${enzyme.rseq}-${c.fcut}-${c.direction > 0 ? "fwd" : "rev"}`,
-        rcut: c.rcut % seqL,
+        fcut: c.fcut === undefined ? undefined : c.fcut % seqL,
+        id: `${enzyme.name}-${enzyme.rseq}-${c.fcut ?? c.start}-${c.direction > 0 ? "fwd" : "rev"}`,
+        rcut: c.rcut === undefined ? undefined : c.rcut % seqL,
         start: c.start % seqL,
       }))
       // if `.range` was provided on the enzyme, limit the search to that range.

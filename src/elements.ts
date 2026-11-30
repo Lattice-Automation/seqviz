@@ -96,8 +96,8 @@ export interface Enzyme {
   /** an optional color to highlight the recognition site with */
   color?: string;
 
-  /** the index of the cut-site on the forward strand relative to the start of the recognition site */
-  fcut: number;
+  /** the index of the cut-site on the forward strand relative to the start of the recognition site. Omit if the enzyme doesn't cut the forward strand */
+  fcut?: number;
 
   /** name is the name of the enzyme. Used in the label above a cut-site */
   name: string;
@@ -108,8 +108,8 @@ export interface Enzyme {
     start: number;
   };
 
-  /** the index of the cut-site on the reverse strand relative to the start of the recognition site */
-  rcut: number;
+  /** the index of the cut-site on the reverse strand relative to the start of the recognition site. Omit if the enzyme doesn't cut the reverse strand */
+  rcut?: number;
 
   /** the recognition sequence */
   rseq: string;
@@ -128,11 +128,11 @@ export interface CutSite extends NameRange {
   /** enzyme used to create this cut-site */
   enzyme: Enzyme;
 
-  /** index relative to start index of the cut on the top strand */
-  fcut: number;
+  /** index relative to start index of the cut on the top strand. Undefined if the top strand isn't cut */
+  fcut?: number;
 
-  /** index relative to start index of the cut on the bottom strand */
-  rcut: number;
+  /** index relative to start index of the cut on the bottom strand. Undefined if the bottom strand isn't cut */
+  rcut?: number;
 }
 
 /** supported input sequence types */
