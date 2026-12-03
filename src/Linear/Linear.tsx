@@ -122,8 +122,13 @@ export default class Linear extends React.Component<LinearProps> {
       arrSize,
     );
 
+    const annotationAboveRows = createMultiRows(
+      stackElements(vetAnnotations(annotations.filter(a => a.placement === "above")), seq.length),
+      bpsPerBlock,
+      arrSize,
+    );
     const annotationRows = createMultiRows(
-      stackElements(vetAnnotations(annotations), seq.length),
+      stackElements(vetAnnotations(annotations.filter(a => a.placement !== "above")), seq.length),
       bpsPerBlock,
       arrSize,
     );
@@ -171,6 +176,9 @@ export default class Linear extends React.Component<LinearProps> {
       if (annotationRows[i].length) {
         blockHeight += annotationRows[i].length * elementHeight;
       }
+      if (annotationAboveRows[i].length) {
+        blockHeight += annotationAboveRows[i].length * elementHeight;
+      }
       if (cutSiteRows[i].length) {
         blockHeight += lineHeight; // space for cutsite name
       }
@@ -185,6 +193,7 @@ export default class Linear extends React.Component<LinearProps> {
       seqBlocks.push(
         <SeqBlock
           key={ids[i]}
+          annotationAboveRows={annotationAboveRows[i]}
           annotationRows={annotationRows[i]}
           blockHeight={blockHeights[i]}
           bpColors={this.props.bpColors}

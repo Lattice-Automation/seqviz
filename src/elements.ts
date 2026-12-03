@@ -18,6 +18,7 @@ export interface AnnotationProp {
   direction?: number | string;
   end: number;
   name: string;
+  placement?: "above" | "below";
   start: number;
 }
 
@@ -33,6 +34,7 @@ export interface TranslationProp {
 /** Annotation is an annotation after parsing. */
 export interface Annotation extends NameRange {
   color: string;
+  placement?: "above" | "below";
 }
 
 /** Translation is a single translated CDS. */

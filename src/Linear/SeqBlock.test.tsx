@@ -7,6 +7,7 @@ import { SeqType } from "../elements";
 import { SeqBlock } from "./SeqBlock";
 
 const defaultProps = {
+  annotationAboveRows: [],
   blockHeight: 40,
   bpsPerBlock: 100,
   charWidth: 12,
