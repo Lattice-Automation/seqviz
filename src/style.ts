@@ -66,12 +66,13 @@ export const variantRemoved: CSS.Properties = {
 };
 
 export const variantRemovedStrike: CSS.Properties = {
-  stroke: "rgb(42, 42, 42)",
+  stroke: "rgb(200, 0, 0)",
   strokeWidth: "1",
 };
 
 export const variantRemovedText: CSS.Properties = {
   ...svgText,
+  fill: "rgb(200, 0, 0)",
   textDecoration: "line-through",
 };
 

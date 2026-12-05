@@ -109,7 +109,7 @@ export class Index extends React.PureComponent<IndexProps> {
           style={letterStyle(i)}
           transform={getRotation(i)}
         >
-          {seqForCircular.charAt(i)}
+          <tspan style={svgText}>{seqForCircular.charAt(i)}</tspan>
         </text>,
       );
       if (showComplement) {
@@ -121,7 +121,7 @@ export class Index extends React.PureComponent<IndexProps> {
             style={letterStyle(i)}
             transform={getRotation(i)}
           >
-            {compSeqForCircular.charAt(i)}
+            <tspan style={svgText}>{compSeqForCircular.charAt(i)}</tspan>
           </text>,
         );
       }
