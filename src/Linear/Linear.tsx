@@ -1,11 +1,12 @@
 import * as React from "react";
 
 import { InputRefFunc } from "../SelectionHandler";
-import { Annotation, CutSite, Highlight, NameRange, Primer, SeqType, Size } from "../elements";
+import { Annotation, CutSite, Highlight, NameRange, Primer, SeqType, Size, VariantProp } from "../elements";
 import { createMultiRows, createSingleRows, stackElements } from "../elementsToRows";
 import { isEqual } from "../isEqual";
 import { createTranslations } from "../sequence";
 import { InfiniteScroll } from "./InfiniteScroll";
+import { DisplayedVariant, displayVariants } from "../variants";
 import { SeqBlock, SeqBlockProps } from "./SeqBlock";
 
 export interface LinearProps {
@@ -30,6 +31,7 @@ export interface LinearProps {
   showIndex: boolean;
   size: Size;
   translations: NameRange[];
+  variants: VariantProp[];
   zoom: { linear: number };
 }
 
@@ -94,6 +96,8 @@ export default class Linear extends React.Component<LinearProps> {
     const seqs = new Array(arrSize); // arrays for sequences...
     const compSeqs = new Array(arrSize); // complements...
     const blockHeights = new Array(arrSize); // block heights...
+    const variantRows: DisplayedVariant[][] = new Array(arrSize);
+    const displayedVariants = displayVariants(this.props.variants, this.props.seq);
 
     const cutSiteRows = cutSites.length
       ? createSingleRows(cutSites, bpsPerBlock, arrSize)
@@ -147,6 +151,7 @@ export default class Linear extends React.Component<LinearProps> {
 
       // store a unique id from the block
       ids[i] = seqs[i] + String(i);
+      variantRows[i] = displayedVariants.filter(v => v.start < lastBase && v.end > firstBase);
 
       // find the line height for the seq block based on how many rows need to be shown
       let blockHeight = lineHeight * 1.1; // this is for padding between the SeqBlocks
@@ -210,6 +215,8 @@ export default class Linear extends React.Component<LinearProps> {
           showIndex={showIndex}
           size={size}
           translationRows={translationRows[i]}
+          variantRows={variantRows[i]}
+          variants={this.props.variants}
           y={yDiff}
           zoom={zoom}
           zoomed={zoomed}

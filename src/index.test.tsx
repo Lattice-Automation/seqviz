@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, fireEvent, render } from "@testing-library/react";
 
 import * as React from "react";
 
@@ -110,6 +110,97 @@ describe("SeqViz rendering (React)", () => {
 
     expect(seqValue).toEqual(seq);
     expect(compSeqValue).toEqual(compSeq);
+  });
+
+  describe("variants", () => {
+    const variants = [
+      { alt: "CCCCC", end: 2, start: 2 },
+      { alt: "", end: 12, start: 10 },
+    ];
+    const boxes = (container: HTMLElement, selector: string) =>
+      Array.from(container.querySelectorAll(selector)).map(r => ({
+        stroke: (r as SVGElement).style.stroke,
+        width: Number(r.getAttribute("width")),
+        x: Number(r.getAttribute("x")),
+      }));
+    const variantProps = () => ({
+      ...props,
+      testSize: { height: 900, width: 800 },
+      variants,
+      viewer: "linear" as const,
+    });
+    const indexLabels = (container: HTMLElement) =>
+      Array.from(container.querySelectorAll(".la-vz-index-tick-label")).map(l => l.textContent);
+
+    it("marks each edit with a red box for removed bases and a green box for inserted bases", () => {
+      const { container, getAllByTestId } = render(<SeqViz {...variantProps()} />);
+
+      const shown = getAllByTestId("la-vz-seq")
+        .map(s => s.textContent)
+        .join("");
+      expect(shown).toEqual(props.seq.slice(0, 2) + "CCCCC" + props.seq.slice(2));
+
+      const [nothingRemoved, removed] = boxes(container, ".la-vz-variant-removed");
+      expect(nothingRemoved.width).toEqual(0);
+      const [inserted] = boxes(container, ".la-vz-variant-inserted");
+      expect(removed.stroke).toEqual("rgb(200, 0, 0)");
+      expect(inserted.stroke).toEqual("rgb(0, 150, 0)");
+      expect(inserted.width / removed.width).toBeCloseTo(5 / 2);
+      expect(removed.x / inserted.x).toBeCloseTo(15 / 2);
+
+      const strikes = Array.from(container.querySelectorAll(".la-vz-variant-strike")).map(s => s.getAttribute("d"));
+      expect(strikes).toHaveLength(2);
+      strikes.forEach(strike => expect(strike).toMatch(new RegExp(`^M ${removed.x} \\S+ h ${removed.width}$`)));
+    });
+
+    it("keeps the index row relative to the original sequence", () => {
+      const { container: original } = render(<SeqViz {...variantProps()} variants={[]} />);
+      const { container: edited } = render(<SeqViz {...variantProps()} />);
+
+      expect(indexLabels(edited)).toEqual(indexLabels(original));
+    });
+
+    it("marks each edit and counts the original sequence in the circular viewer", () => {
+      const { container } = render(<SeqViz {...variantProps()} viewer="circular" />);
+
+      expect(container.querySelectorAll("path.la-vz-variant-removed")).toHaveLength(1);
+      expect(container.querySelectorAll("path.la-vz-variant-inserted")).toHaveLength(1);
+      expect(container.querySelector(".la-vz-viewer-circular")?.textContent).toContain(`${props.seq.length} bp`);
+    });
+
+    it("reports selections relative to the original sequence", () => {
+      const onSelection = jest.fn();
+      const { container } = render(
+        <SeqViz {...variantProps()} annotations={[{ end: 30, name: "after", start: 20 }]} onSelection={onSelection} />,
+      );
+
+      fireEvent.mouseDown(container.querySelector(".la-vz-annotation") as Element);
+
+      expect(onSelection).toHaveBeenLastCalledWith(expect.objectContaining({ end: 30, start: 20 }));
+    });
+
+    it.each(["linear", "circular"] as const)(
+      "selects an edit's original range when it's clicked in the %s viewer",
+      viewer => {
+        const onSelection = jest.fn();
+        const { container } = render(<SeqViz {...variantProps()} viewer={viewer} onSelection={onSelection} />);
+
+        fireEvent.mouseDown(container.querySelector('[id="variant-1-10-12"]') as Element);
+        expect(onSelection).toHaveBeenLastCalledWith(
+          expect.objectContaining({
+            end: 12,
+            name: `Deletion of 11-12: ${props.seq.slice(10, 12)}`,
+            start: 10,
+            type: "VARIANT",
+          }),
+        );
+
+        fireEvent.mouseDown(container.querySelector('[id="variant-0-2-2"]') as Element);
+        expect(onSelection).toHaveBeenLastCalledWith(
+          expect.objectContaining({ end: 2, name: "Insertion after 2: CCCCC", start: 2, type: "VARIANT" }),
+        );
+      },
+    );
   });
 
   it("re-renders a named empty sequence without an update loop", () => {

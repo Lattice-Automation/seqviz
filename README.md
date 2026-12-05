@@ -215,6 +215,18 @@ highlights = [
 ];
 ```
 
+#### `variants (=[])`
+
+An array of edits to show in the sequence. Each variant requires 0-based `start` (inclusive) and `end` (exclusive) indexes of the bases it removes, and `alt`, the bases it inserts after them. Removed bases are struck through and marked in red, and inserted bases are marked in green, next to each other in the sequence. Hovering an edit describes it, and clicking it selects its `[start, end)` with the `"VARIANT"` type. All other indexes, including the index ticks and the circular viewer's length, stay relative to the original `seq`.
+
+```js
+variants = [
+  { start: 10, end: 10, alt: "GATC" }, // insertion after base 10
+  { start: 20, end: 23, alt: "" }, // deletion of [20, 23)
+  { start: 30, end: 31, alt: "G" }, // substitution of base 31
+];
+```
+
 #### `zoom (={ linear: 50 })`
 
 How zoomed the viewer(s) should be `0-100`. Key'ed by viewer type, but only `linear` is supported.

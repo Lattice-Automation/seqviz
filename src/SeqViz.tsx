@@ -16,11 +16,13 @@ import {
   Range,
   SeqType,
   TranslationProp,
+  VariantProp,
 } from "./elements";
 import { isEqual } from "./isEqual";
 import search from "./search";
 import { ExternalSelection, Selection } from "./selectionContext";
 import { complement, directionality, guessType, randomID } from "./sequence";
+import { applyVariants, toDisplayIndex, toReferenceIndex } from "./variants";
 
 /** `SeqViz` props. See the README for more details. One of `seq`, `file` or `accession` is required. */
 export interface SeqVizProps {
@@ -149,6 +151,8 @@ export interface SeqVizProps {
   /** ranges of sequence that should have amino acid translations shown */
   translations?: TranslationProp[];
 
+  variants?: VariantProp[];
+
   /** the orientation of the viewer(s). "both", the default, has a circular viewer on left and a linear viewer on right. */
   viewer?: "linear" | "circular" | "both" | "both_flip";
 
@@ -203,6 +207,7 @@ export default class SeqViz extends React.Component<SeqVizProps, SeqVizState> {
     showIndex: true,
     style: {},
     translations: [],
+    variants: [],
     viewer: "both",
     zoom: { circular: 0, linear: 50 },
   };
@@ -414,8 +419,26 @@ export default class SeqViz extends React.Component<SeqVizProps, SeqVizState> {
       start: a.start % (seq.length + 1),
     }));
 
+  onSelection = (selection: Selection) => {
+    const { onSelection, variants = [] } = this.props;
+    onSelection?.({
+      ...selection,
+      end: selection.end && toReferenceIndex(variants, selection.end),
+      start: selection.start && toReferenceIndex(variants, selection.start),
+    });
+  };
+
   render() {
-    const { highlightedRegions, highlights, primers, showComplement, showIndex, style, zoom } = this.props;
+    const {
+      highlightedRegions,
+      highlights,
+      primers,
+      showComplement,
+      showIndex,
+      style,
+      variants = [],
+      zoom,
+    } = this.props;
     let { translations } = this.props;
     const { compSeq, seq, seqType } = this.state;
 
@@ -429,39 +452,57 @@ export default class SeqViz extends React.Component<SeqVizProps, SeqVizState> {
       translations = [{ direction: 1, end: seq.length, start: 0, name: "" }];
     }
 
+    const editedSeq = applyVariants(seq, variants);
+    const toDisplayRange = <T extends { end: number; start: number }>(range: T): T => ({
+      ...range,
+      end: toDisplayIndex(variants, range.end, true),
+      start: toDisplayIndex(variants, range.start),
+    });
+
     // Since all the props are optional, we need to parse them to defaults.
     const props = {
+      annotations: this.state.annotations.map(toDisplayRange),
       bpColors: this.props.bpColors || {},
+      compSeq: editedSeq === seq ? compSeq : complement(editedSeq, seqType).compSeq,
       copyEvent: this.props.copyEvent || (() => false),
       selectAllEvent: this.props.selectAllEvent || (() => false),
-      cutSites: this.state.cutSites,
-      highlights: (highlights || []).concat(highlightedRegions || []).map((h, i): Highlight => ({
-        ...h,
-        direction: 1,
-        end: h.end > seq.length ? h.end % seq.length : h.end,
-        id: `highlight-${i}-${h.start}-${h.end}`,
-        name: "",
-        start: h.start % (seq.length + 1),
+      cutSites: this.state.cutSites.map(c => ({
+        ...toDisplayRange(c),
+        fcut: toDisplayIndex(variants, c.fcut),
+        rcut: toDisplayIndex(variants, c.rcut),
       })),
-      onSelection:
-        this.props.onSelection ||
-        (() => {
-          // do nothing
+      highlights: (highlights || []).concat(highlightedRegions || []).map((h, i): Highlight =>
+        toDisplayRange({
+          ...h,
+          direction: 1,
+          end: h.end > seq.length ? h.end % seq.length : h.end,
+          id: `highlight-${i}-${h.start}-${h.end}`,
+          name: "",
+          start: h.start % (seq.length + 1),
         }),
-      primers: primers.map((p, i) => ({ color: colorByIndex(i), id: `primer${p.name}${i}${p.start}${p.end}`, ...p })),
+      ),
+      onSelection: this.onSelection,
+      primers: primers.map((p, i) =>
+        toDisplayRange({ color: colorByIndex(i), id: `primer${p.name}${i}${p.start}${p.end}`, ...p }),
+      ),
       rotateOnScroll: !!this.props.rotateOnScroll,
+      search: this.state.search.map(toDisplayRange),
+      selection: this.props.selection && toDisplayRange(this.props.selection),
+      seq: editedSeq,
       showComplement: (!!compSeq && (typeof showComplement !== "undefined" ? showComplement : true)) || false,
       showIndex: !!showIndex,
       translations: (translations || []).map(
-        (t, i): { direction: 1 | -1; end: number; start: number; color: string; id: string; name: string } => ({
-          direction: t.direction ? (t.direction < 0 ? -1 : 1) : 1,
-          end: seqType === "aa" ? t.end : t.start + Math.floor((t.end - t.start) / 3) * 3,
-          start: t.start % seq.length,
-          color: t.color || colorByIndex(i, COLORS),
-          id: `translation${t.name}${i}${t.start}${t.end}`,
-          name: t.name,
-        }),
+        (t, i): { direction: 1 | -1; end: number; start: number; color: string; id: string; name: string } =>
+          toDisplayRange({
+            direction: t.direction ? (t.direction < 0 ? -1 : 1) : 1,
+            end: seqType === "aa" ? t.end : t.start + Math.floor((t.end - t.start) / 3) * 3,
+            start: t.start % seq.length,
+            color: t.color || colorByIndex(i, COLORS),
+            id: `translation${t.name}${i}${t.start}${t.end}`,
+            name: t.name,
+          }),
       ),
+      variants,
       viewer: this.props.viewer || "both",
       zoom: {
         circular: typeof zoom?.circular == "number" ? Math.min(Math.max(zoom.circular, 0), 100) : 0,
@@ -471,7 +512,7 @@ export default class SeqViz extends React.Component<SeqVizProps, SeqVizState> {
 
     return (
       <div className="la-vz-seqviz" data-testid="la-vz-seqviz" style={{ height: "100%", width: "100%", ...style }}>
-        <SeqViewerContainer {...this.props} {...props} {...this.state} />
+        <SeqViewerContainer {...this.props} {...this.state} {...props} />
       </div>
     );
   }
