@@ -10,6 +10,7 @@ type SelectionTypeEnum =
   | "AMINOACID"
   | "HIGHLIGHT"
   | "PRIMER"
+  | "VARIANT"
   | "";
 
 /* Selection holds meta about the viewer(s) active selection. */

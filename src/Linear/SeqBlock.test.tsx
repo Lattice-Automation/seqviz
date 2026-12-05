@@ -41,6 +41,8 @@ const defaultProps = {
   showIndex: true,
   size: { height: 600, width: 1200 },
   translationRows: [],
+  variantRows: [],
+  variants: [],
   y: 0,
   zoom: { linear: 50 },
   zoomed: true,

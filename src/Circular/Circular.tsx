@@ -3,16 +3,18 @@ import * as React from "react";
 import { InputRefFunc } from "../SelectionHandler";
 import { CHAR_WIDTH } from "../SeqViewerContainer";
 import CentralIndexContext from "../centralIndexContext";
-import { Annotation, Coor, CutSite, Highlight, Range, Size } from "../elements";
+import { Annotation, Coor, CutSite, Highlight, Range, Size, VariantProp } from "../elements";
 import { stackElements } from "../elementsToRows";
 import { isEqual } from "../isEqual";
 import { viewerCircular } from "../style";
+import { displayVariants } from "../variants";
 import { Annotations } from "./Annotations";
 import { CutSites } from "./CutSites";
 import { Find } from "./Find";
 import { Index } from "./Index";
 import { Labels } from "./Labels";
 import { Selection } from "./Selection";
+import { Variants } from "./Variants";
 
 /** Sequence length cutoff below which the circular viewer's sequence won't be rendered. */
 export const RENDER_SEQ_LENGTH_CUTOFF = 250;
@@ -55,6 +57,7 @@ export interface CircularProps {
   showComplement: boolean;
   showIndex: boolean;
   size: Size;
+  variants: VariantProp[];
   yDiff: number;
 }
 
@@ -323,6 +326,7 @@ export default class Circular extends React.Component<CircularProps, CircularSta
       showComplement,
       showIndex,
       size,
+      variants,
       yDiff,
     } = this.props;
     const { annotationsInRows, inlinedLabels, lineHeight, outerLabels, seqLength } = this.state;
@@ -374,6 +378,7 @@ export default class Circular extends React.Component<CircularProps, CircularSta
             showIndex={showIndex}
             size={size}
             totalRows={totalRows}
+            variants={variants}
             yDiff={yDiff}
           />
           <Find
@@ -386,6 +391,7 @@ export default class Circular extends React.Component<CircularProps, CircularSta
             search={search}
             seqLength={props.seqLength}
           />
+          <Variants {...props} variants={displayVariants(variants, seq)} />
           <Annotations {...props} annotations={annotationsInRows} inlinedAnnotations={inlinedLabels} rowsToSkip={0} />
           <Labels {...props} labels={outerLabels} size={size} yDiff={yDiff} />
         </g>

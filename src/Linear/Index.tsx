@@ -1,7 +1,8 @@
 import * as React from "react";
 
-import { SeqType, Size } from "../elements";
+import { SeqType, Size, VariantProp } from "../elements";
 import { indexLine, indexTick, indexTickLabel } from "../style";
+import { toDisplayIndex, toReferenceIndex } from "../variants";
 import { FindXAndWidthType } from "./SeqBlock";
 
 interface IndexProps {
@@ -13,6 +14,7 @@ interface IndexProps {
   seqType: SeqType;
   showIndex: boolean;
   size: Size;
+  variants: VariantProp[];
   yDiff: number;
   zoom: { linear: number };
 }
@@ -25,8 +27,9 @@ export default class Index extends React.PureComponent<IndexProps> {
   // by the number set for tally thresholding and, if it is, 2) add its location to the list
   // of positions for tickInc
   genTicks = () => {
-    const { charWidth, findXAndWidth, firstBase, seq, seqType, size, zoom } = this.props;
-    const seqLength = seq.length;
+    const { charWidth, findXAndWidth, firstBase, seq, seqType, size, variants, zoom } = this.props;
+    const firstReferenceBase = toReferenceIndex(variants, firstBase);
+    const seqLength = toReferenceIndex(variants, firstBase + seq.length) - firstReferenceBase;
 
     // the tally's distance on the x-axis is zoom dependent:
     // (0, 10]: every 50
@@ -58,23 +61,24 @@ export default class Index extends React.PureComponent<IndexProps> {
 
     // create the array that will hold all the indexes in the array
     const tickIndexes: number[] = [];
-    if (firstBase === 0) {
+    if (firstReferenceBase === 0) {
       tickIndexes.push(1);
     }
 
     let i = 0;
-    while ((i + firstBase) % tickInc !== 0) {
+    while ((i + firstReferenceBase) % tickInc !== 0) {
       i += 1;
     }
     while (i < seqLength) {
-      if (i + firstBase !== 0) {
-        tickIndexes.push(i + firstBase);
+      if (i + firstReferenceBase !== 0) {
+        tickIndexes.push(i + firstReferenceBase);
       }
       i += tickInc;
     }
 
     return tickIndexes.map(p => {
-      let { x: tickFromLeft } = findXAndWidth(p - 1, p - 1); // for midpoint
+      const column = toDisplayIndex(variants, p - 1);
+      let { x: tickFromLeft } = findXAndWidth(column, column); // for midpoint
       tickFromLeft += charWidth / 2;
 
       let digits = Math.ceil(Math.log10(p + 1)); // digits in num
@@ -83,7 +87,7 @@ export default class Index extends React.PureComponent<IndexProps> {
       const indexCharWidth = 7.7; // this is pretty stable, can calculate w/ a long number's width / char count
       const textWidth = digits * indexCharWidth;
 
-      let { x: textFromLeft } = findXAndWidth(p - 1, p - 1);
+      let { x: textFromLeft } = findXAndWidth(column, column);
       textFromLeft += charWidth / 2;
       textFromLeft -= textWidth / 2 + 3; // this +3 I cannot explain
       textFromLeft = Math.max(0, textFromLeft); // keep off left edge

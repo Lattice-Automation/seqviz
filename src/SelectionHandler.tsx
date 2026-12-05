@@ -147,7 +147,8 @@ export default class SelectionHandler extends React.PureComponent<SelectionHandl
       case "TRANSLATION_HANDLE":
       case "ENZYME":
       case "PRIMER":
-      case "HIGHLIGHT": {
+      case "HIGHLIGHT":
+      case "VARIANT": {
         if (viewer !== "LINEAR" && setCentralIndex) {
           // if an element was clicked on the circular viewer, scroll the linear
           // viewer so the element starts on the first SeqBlock

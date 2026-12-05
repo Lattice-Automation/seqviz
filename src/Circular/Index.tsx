@@ -1,8 +1,9 @@
 import * as React from "react";
 
 import CentralIndexContext from "../centralIndexContext";
-import { Coor, Size } from "../elements";
-import { indexLine, indexTick, indexTickLabel, svgText } from "../style";
+import { Coor, Size, VariantProp } from "../elements";
+import { indexLine, indexTick, indexTickLabel, svgText, variantRemovedText } from "../style";
+import { displayVariants, toDisplayIndex, toReferenceIndex } from "../variants";
 import { GenArcFunc, RENDER_SEQ_LENGTH_CUTOFF } from "./Circular";
 
 interface IndexProps {
@@ -21,6 +22,7 @@ interface IndexProps {
   showIndex: boolean;
   size: Size;
   totalRows: number;
+  variants: VariantProp[];
   yDiff: number;
 }
 
@@ -41,7 +43,7 @@ export class Index extends React.PureComponent<IndexProps> {
   declare context: React.ContextType<typeof CentralIndexContext>;
 
   static getDerivedStateFromProps = (nextProps: IndexProps) => {
-    const { seqLength } = nextProps;
+    const seqLength = toReferenceIndex(nextProps.variants, nextProps.seqLength);
     let centralIndex = 0;
     if (this.context) {
       centralIndex = this.context.circular;
@@ -78,9 +80,14 @@ export class Index extends React.PureComponent<IndexProps> {
    * return a react element for the basepairs along the surface of the plasmid viewer
    */
   renderBasepairs = () => {
-    const { compSeq, findCoor, getRotation, lineHeight, radius, seq, seqLength, showComplement } = this.props;
+    const { compSeq, findCoor, getRotation, lineHeight, radius, seq, seqLength, showComplement, variants } = this.props;
     const { indexInc } = this.state;
     const centralIndex = this.context.circular;
+    const displayedVariants = displayVariants(variants, seq);
+    const letterStyle = (i: number) =>
+      displayedVariants.some(v => i % seqLength >= v.start && i % seqLength < v.insertionStart)
+        ? variantRemovedText
+        : svgText;
 
     // we should show all basepairs, with only 4 ticks
     const seqForCircular = seq + seq;
@@ -99,10 +106,10 @@ export class Index extends React.PureComponent<IndexProps> {
           key={`la-vz-base-${i}`}
           {...findCoor(0, radius + 2 * lineHeight)}
           dominantBaseline="middle"
-          style={svgText}
+          style={letterStyle(i)}
           transform={getRotation(i)}
         >
-          {seqForCircular.charAt(i)}
+          <tspan style={svgText}>{seqForCircular.charAt(i)}</tspan>
         </text>,
       );
       if (showComplement) {
@@ -111,10 +118,10 @@ export class Index extends React.PureComponent<IndexProps> {
             key={`la-vz-base-comp-${i}`}
             {...findCoor(0, radius + lineHeight)}
             dominantBaseline="middle"
-            style={svgText}
+            style={letterStyle(i)}
             transform={getRotation(i)}
           >
-            {compSeqForCircular.charAt(i)}
+            <tspan style={svgText}>{compSeqForCircular.charAt(i)}</tspan>
           </text>,
         );
       }
@@ -136,6 +143,7 @@ export class Index extends React.PureComponent<IndexProps> {
       showIndex,
       size,
       totalRows,
+      variants,
       yDiff,
     } = this.props;
     const { ticks } = this.state;
@@ -210,7 +218,7 @@ export class Index extends React.PureComponent<IndexProps> {
 
         {/* A label for the length of the plasmid */}
         <text x={nameCoor.x} y={nameCoor.y + 14 + 25 * (nameSpans.length - 1)} {...subtitleStyle} style={svgText}>
-          {`${seqLength} bp`}
+          {`${toReferenceIndex(variants, seqLength)} bp`}
         </text>
 
         {/* If less than cutoff long, render the bp of the plasmid */}
@@ -218,7 +226,7 @@ export class Index extends React.PureComponent<IndexProps> {
 
         {/* The ticks and their index labels */}
         {ticks.map(t => (
-          <g key={`la-vz-tick-${t}`} transform={getRotation(t - 0.5)}>
+          <g key={`la-vz-tick-${t}`} transform={getRotation(toDisplayIndex(variants, t - 1) + 0.5)}>
             <path
               className="la-vz-index-tick"
               d={`M ${tickCoorStart.x} ${tickCoorStart.y} L ${tickCoorEnd.x} ${tickCoorEnd.y}`}

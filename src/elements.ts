@@ -72,6 +72,12 @@ export interface Highlight extends HighlightProp {
   name: string;
 }
 
+export interface VariantProp {
+  alt: string;
+  end: number;
+  start: number;
+}
+
 export interface Part {
   annotations: Annotation[];
   compSeq: string;

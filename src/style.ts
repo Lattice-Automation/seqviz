@@ -59,6 +59,29 @@ export const cutSite: CSS.Properties = {
   strokeWidth: "1",
 };
 
+export const variantRemoved: CSS.Properties = {
+  fill: "rgba(255, 0, 0, 0.2)",
+  stroke: "rgb(200, 0, 0)",
+  strokeWidth: "1",
+};
+
+export const variantRemovedStrike: CSS.Properties = {
+  stroke: "rgb(200, 0, 0)",
+  strokeWidth: "1",
+};
+
+export const variantRemovedText: CSS.Properties = {
+  ...svgText,
+  fill: "rgb(200, 0, 0)",
+  textDecoration: "line-through",
+};
+
+export const variantInserted: CSS.Properties = {
+  fill: "rgba(0, 200, 0, 0.2)",
+  stroke: "rgb(0, 150, 0)",
+  strokeWidth: "1",
+};
+
 export const cutSiteHighlight: CSS.Properties = {
   cursor: "pointer",
   fill: "rgb(255, 251, 7)",
