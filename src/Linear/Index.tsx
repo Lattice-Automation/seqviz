@@ -53,7 +53,7 @@ export default class Index extends React.PureComponent<IndexProps> {
 
     // if rendering amino acids, double the tick frequency
     if (seqType === "aa") {
-      tickInc = tickInc / 2;
+      tickInc = Math.max(1, Math.floor(tickInc / 2));
     }
 
     // create the array that will hold all the indexes in the array
@@ -66,8 +66,8 @@ export default class Index extends React.PureComponent<IndexProps> {
     while ((i + firstBase) % tickInc !== 0) {
       i += 1;
     }
-    while (i < seqLength) {
-      if (i + firstBase !== 0) {
+    while (i <= seqLength) {
+      if (i !== 0) {
         tickIndexes.push(i + firstBase);
       }
       i += tickInc;
@@ -77,17 +77,15 @@ export default class Index extends React.PureComponent<IndexProps> {
       let { x: tickFromLeft } = findXAndWidth(p - 1, p - 1); // for midpoint
       tickFromLeft += charWidth / 2;
 
-      let digits = Math.ceil(Math.log10(p + 1)); // digits in num
-      digits -= 1; // don't shift for the middle digit
-
-      const indexCharWidth = 7.7; // this is pretty stable, can calculate w/ a long number's width / char count
+      const digits = Math.ceil(Math.log10(p + 1)); // digits in num
+      const indexCharWidth = 7.2;
       const textWidth = digits * indexCharWidth;
 
       let { x: textFromLeft } = findXAndWidth(p - 1, p - 1);
       textFromLeft += charWidth / 2;
-      textFromLeft -= textWidth / 2 + 3; // this +3 I cannot explain
+      textFromLeft -= textWidth / 2;
       textFromLeft = Math.max(0, textFromLeft); // keep off left edge
-      textFromLeft = Math.min(size.width - textWidth / 2, textFromLeft); // keep off right edge
+      textFromLeft = Math.min(size.width - textWidth, textFromLeft); // keep off right edge
 
       const transTick = `translate(${tickFromLeft}, 1)`;
       const transText = `translate(${textFromLeft}, 10)`;

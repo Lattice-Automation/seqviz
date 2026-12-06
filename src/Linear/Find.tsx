@@ -19,7 +19,7 @@ const Find = ({
   lastBase,
   lineHeight,
   listenerOnly,
-  zoomed,
+  showCompRow,
 }: {
   compYDiff: number;
   filteredRows: Range[];
@@ -30,7 +30,7 @@ const Find = ({
   lastBase: number;
   lineHeight: number;
   listenerOnly: boolean;
-  zoomed: boolean;
+  showCompRow: boolean;
 }) => (
   <>
     {searchRows.map(s => (
@@ -46,8 +46,8 @@ const Find = ({
         lastBase={lastBase}
         lineHeight={lineHeight}
         listenerOnly={listenerOnly}
+        showCompRow={showCompRow}
         start={s.start}
-        zoomed={zoomed}
       />
     ))}
   </>
@@ -66,8 +66,8 @@ const FindBlock = ({
   lastBase,
   lineHeight,
   listenerOnly,
+  showCompRow,
   start,
-  zoomed,
 }: {
   compYDiff: number;
   direction: -1 | 1;
@@ -79,8 +79,8 @@ const FindBlock = ({
   lastBase: number;
   lineHeight: number;
   listenerOnly: boolean;
+  showCompRow: boolean;
   start: number;
-  zoomed: boolean;
 }) => {
   let { width, x } = findXAndWidth(start, end);
   if (start > end) {
@@ -92,7 +92,7 @@ const FindBlock = ({
 
   const id = randomID();
   let y = indexYDiff; // template row result
-  if (direction < 0 || !zoomed) {
+  if (direction < 0 && showCompRow) {
     y = compYDiff; // complement row result
   }
 

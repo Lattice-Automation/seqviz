@@ -27,7 +27,7 @@ const createBaseViewer = (element: string | HTMLElement = "root", options: SeqVi
   let root: Root | null = null;
   // get the HTML element by ID or use as is if passed directly
   let domElement: HTMLElement | null;
-  if (!document) return;
+  if (typeof document === "undefined") return;
 
   if (typeof element === "string") {
     if (document.getElementById(element)) {

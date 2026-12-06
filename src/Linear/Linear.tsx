@@ -157,21 +157,21 @@ export default class Linear extends React.Component<LinearProps> {
         blockHeight += showComplement ? lineHeight : 0; // double for complement + 2px margin
       }
       if (primerFwdRows[i].length) {
-        blockHeight += primerFwdRows[i].length * lineHeight;
+        blockHeight += primerFwdRows[i].length * elementHeight;
       }
       if (primerRevRows[i].length) {
-        blockHeight += primerRevRows[i].length * lineHeight;
+        blockHeight += primerRevRows[i].length * elementHeight;
       }
       if (showIndex) {
         blockHeight += lineHeight; // another for index row
       }
       if (translationRows[i].length) {
-        blockHeight += translationRows[i].length * elementHeight * 2; // * 2 to account for the translation handle
+        blockHeight += translationRows[i].reduce((height, row) => height + elementHeight * (row[0]["name"] ? 2 : 1), 0);
       }
       if (annotationRows[i].length) {
         blockHeight += annotationRows[i].length * elementHeight;
       }
-      if (cutSiteRows[i].length) {
+      if (zoomed && cutSiteRows[i].length) {
         blockHeight += lineHeight; // space for cutsite name
       }
 

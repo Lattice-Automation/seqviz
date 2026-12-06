@@ -19,6 +19,7 @@ export const CutSites = (props: {
   inputRef: InputRefFunc;
   lastBase: number;
   lineHeight: number;
+  showComplement: boolean;
   size: Size;
   yDiff: number;
   zoom: { linear: number };
@@ -30,6 +31,7 @@ export const CutSites = (props: {
     inputRef,
     lastBase,
     lineHeight,
+    showComplement,
     size,
     yDiff,
     zoom: { linear: zoom },
@@ -89,8 +91,8 @@ export const CutSites = (props: {
                 className={`la-vz-cut-site-highlight ${c.c.id}`}
                 d={`M ${c.highlight.x} ${lineYDiff}
                     L ${c.highlight.x + c.highlight.width} ${lineYDiff}
-                    L ${c.highlight.x + c.highlight.width} ${lineYDiff + 2 * lineHeight}
-                    L ${c.highlight.x} ${lineYDiff + 2 * lineHeight} Z`}
+                    L ${c.highlight.x + c.highlight.width} ${lineYDiff + (showComplement ? 2 : 1) * lineHeight}
+                    L ${c.highlight.x} ${lineYDiff + (showComplement ? 2 : 1) * lineHeight} Z`}
                 style={c.c.color?.length ? { ...cutSiteHighlight, fill: c.c.color } : cutSiteHighlight}
                 onMouseOut={() => onCutSiteHover(c.c.id, false)}
                 onMouseOver={() => onCutSiteHover(c.c.id, true)}
@@ -113,7 +115,7 @@ export const CutSites = (props: {
                 style={cutSite}
               />
             )}
-            {c.bottom.render && zoom > 10 && (
+            {showComplement && c.bottom.render && zoom > 10 && (
               <path
                 className={`la-vz-cut-site ${c.c.id}`}
                 d={`M ${c.bottom.x} ${lineYDiff + lineHeight} L ${c.bottom.x} ${lineYDiff + 2 * lineHeight}`}

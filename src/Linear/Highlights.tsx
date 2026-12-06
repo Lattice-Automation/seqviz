@@ -19,6 +19,7 @@ export const Highlights = (props: {
   lineHeight: number;
   listenerOnly: boolean;
   seqBlockRef: unknown;
+  showCompRow: boolean;
 }) => (
   <>
     {/* We use two LinearFindBlocks here because we want to span both the top and bottom strand for a highlight */}
@@ -42,6 +43,7 @@ const SingleHighlight = (props: {
   lineHeight: number;
   listenerOnly: boolean;
   seqBlockRef: unknown;
+  showCompRow: boolean;
 }) => {
   const { width, x } = props.findXAndWidth(props.index, props.highlight, props.highlights);
 
@@ -75,17 +77,19 @@ const SingleHighlight = (props: {
         {...rectProps}
         y={props.indexYDiff}
       />
-      <rect
-        key={`linear-highlight-${props.highlight.id}-bottom`}
-        ref={props.inputRef(props.highlight.id, {
-          ref: props.highlight.id,
-          ...props.highlight,
-          type: "HIGHLIGHT",
-          viewer: "LINEAR",
-        })}
-        {...rectProps}
-        y={props.compYDiff}
-      />
+      {props.showCompRow && (
+        <rect
+          key={`linear-highlight-${props.highlight.id}-bottom`}
+          ref={props.inputRef(props.highlight.id, {
+            ref: props.highlight.id,
+            ...props.highlight,
+            type: "HIGHLIGHT",
+            viewer: "LINEAR",
+          })}
+          {...rectProps}
+          y={props.compYDiff}
+        />
+      )}
     </>
   );
 };
