@@ -58,15 +58,16 @@ export const CutSites = (props: {
       {labelledCutSites.map(c => {
         return (
           <g key={`cut-site-${c.c.id}-${firstBase}`}>
-            {/* enzyme name label, sitting on the recognition site outline */}
+            {/* enzyme name label above the cut-site */}
             {c.label.render && (
               <text
                 className={`la-vz-cut-site-text ${c.c.id}-label`}
+                dominantBaseline="hanging"
                 id={c.c.id}
                 style={{ ...svgText, cursor: "pointer", fontSize: 12 }}
                 textAnchor="start"
                 x={c.label.x}
-                y={lineYDiff - 3}
+                y={yDiff}
                 onBlur={() => 0}
                 onFocus={() => 0}
                 onMouseOut={() => onCutSiteHover(c.c.id, false)}
