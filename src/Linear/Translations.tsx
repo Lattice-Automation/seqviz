@@ -57,7 +57,7 @@ export const TranslationRows = ({
       }
       return (
         <TranslationRow
-          key={`i-${i}-${firstBase}`}
+          key={`i-${firstBase}`}
           bpsPerBlock={bpsPerBlock}
           charWidth={charWidth}
           elementHeight={elementHeight}
