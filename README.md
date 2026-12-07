@@ -183,7 +183,7 @@ translations = [
 
 #### `enzymes (=[])`
 
-An array of restriction `enzymes` to show recognition sites for. A list of pre-defined enzymes in [src/enzymes.ts](src/enzymes.ts) can be referenced by name. Example:
+An array of restriction `enzymes` to show recognition sites for. A list of pre-defined enzymes in [src/enzymes.ts](src/enzymes.ts) can be referenced by name. An enzyme with an empty `name` gets no label, and no space is reserved for one. Example:
 
 ```js
 enzymes = [
