@@ -53,7 +53,7 @@ export default class Index extends React.PureComponent<IndexProps> {
 
     // if rendering amino acids, double the tick frequency
     if (seqType === "aa") {
-      tickInc = tickInc / 2;
+      tickInc = Math.max(1, Math.floor(tickInc / 2));
     }
 
     // create the array that will hold all the indexes in the array
@@ -66,8 +66,8 @@ export default class Index extends React.PureComponent<IndexProps> {
     while ((i + firstBase) % tickInc !== 0) {
       i += 1;
     }
-    while (i < seqLength) {
-      if (i + firstBase !== 0) {
+    while (i <= seqLength) {
+      if (i !== 0) {
         tickIndexes.push(i + firstBase);
       }
       i += tickInc;
