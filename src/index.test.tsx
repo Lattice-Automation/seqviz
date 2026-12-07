@@ -3,7 +3,7 @@ import { cleanup, render } from "@testing-library/react";
 
 import * as React from "react";
 
-import { SeqViz } from ".";
+import { SeqViz, SeqVizProps } from ".";
 import demoPart from "./demoPart";
 
 const props = {
@@ -110,6 +110,21 @@ describe("SeqViz rendering (React)", () => {
 
     expect(seqValue).toEqual(seq);
     expect(compSeqValue).toEqual(compSeq);
+  });
+
+  it("reserves space for enzyme labels only when a cut site has a name", () => {
+    const seqRowTransform = (enzymes: SeqVizProps["enzymes"]) => {
+      const { getAllByTestId, unmount } = render(
+        <SeqViz {...{ ...props, testSize: { height: 900, width: 800 } }} enzymes={enzymes} viewer="linear" />,
+      );
+      const transform = getAllByTestId("la-vz-seq")[0].getAttribute("transform");
+      unmount();
+      return transform;
+    };
+    const gataCutter = { fcut: 1, rcut: 3, rseq: "GATA" };
+
+    expect(seqRowTransform([{ ...gataCutter, name: "" }])).toEqual(seqRowTransform([]));
+    expect(seqRowTransform([{ ...gataCutter, name: "GATA cutter" }])).not.toEqual(seqRowTransform([]));
   });
 
   it("re-renders a named empty sequence without an update loop", () => {
