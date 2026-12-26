@@ -655,10 +655,10 @@ const enzymes: { [key: string]: Enzyme } = {
     rseq: "CTNAG",
   },
   dpni: {
-    fcut: 3,
+    fcut: 2,
     name: "DpnI",
-    rcut: 3,
-    rseq: "GmATC",
+    rcut: 2,
+    rseq: "GATC",
   },
   dpnii: {
     fcut: 0,
@@ -775,10 +775,10 @@ const enzymes: { [key: string]: Enzyme } = {
     rseq: "GGCCGGCC",
   },
   fspei: {
-    fcut: 15,
+    fcut: 14,
     name: "FspEI",
-    rcut: 19,
-    rseq: "CmCNNNNNNNNNNNNNNNN",
+    rcut: 18,
+    rseq: "CCNNNNNNNNNNNNNNNN",
   },
   fspi: {
     fcut: 3,
@@ -925,10 +925,10 @@ const enzymes: { [key: string]: Enzyme } = {
     rseq: "GGTACC",
   },
   lpnpi: {
-    fcut: 15,
+    fcut: 14,
     name: "LpnPI",
-    rcut: 19,
-    rseq: "CmCDGNNNNNNNNNNNNNN",
+    rcut: 18,
+    rseq: "CCDGNNNNNNNNNNNNNN",
   },
   mboi: {
     fcut: 0,
@@ -1009,10 +1009,10 @@ const enzymes: { [key: string]: Enzyme } = {
     rseq: "CCGG",
   },
   mspji: {
-    fcut: 14,
+    fcut: 13,
     name: "MspJI",
-    rcut: 18,
-    rseq: "mCNNRNNNNNNNNNNNNN",
+    rcut: 17,
+    rseq: "CNNRNNNNNNNNNNNNN",
   },
   mwoi: {
     fcut: 7,
@@ -1075,10 +1075,10 @@ const enzymes: { [key: string]: Enzyme } = {
     rseq: "GGNNCC",
   },
   nmeaiii: {
-    fcut: 26,
+    fcut: 27,
     name: "NmeAIII",
     rcut: 25,
-    rseq: "GCCGAGNNNNNNNNNNNNNNNNNNNN",
+    rseq: "GCCGAGNNNNNNNNNNNNNNNNNNNNN",
   },
   noti: {
     fcut: 2,

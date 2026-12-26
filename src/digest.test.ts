@@ -149,6 +149,21 @@ describe("Digest", () => {
   });
 });
 
+// recognition sites and cut positions from REBASE, http://rebase.neb.com
+describe("Preset enzymes", () => {
+  const pad = "A".repeat(40);
+  [
+    { cuts: [[2, 2]], name: "DpnI", site: "GATC" },
+    { cuts: [], name: "DpnI", site: "GAATC" },
+    { cuts: [[27, 25]], name: "NmeAIII", site: "GCCGAG" },
+  ].forEach(({ cuts, name, site }) => {
+    it(`${name} on ${site}`, () => {
+      const cutSites = digest(pad + site + pad, "dna", [name]);
+      expect(cutSites.map(c => [c.fcut - pad.length, c.rcut - pad.length])).toEqual(cuts);
+    });
+  });
+});
+
 describe("FindCutSites", () => {
   interface test {
     args: {
